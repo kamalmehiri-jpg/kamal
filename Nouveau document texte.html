@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EMMO | Encryption System</title>
+
+<!-- FORCE RESOLUTION LOOK (1440x900) -->
+<meta name="viewport" content="width=1440, height=900, initial-scale=1.0">
+
+<!-- Crypto -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+<!-- FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --neon:#00ff9c;
+    --bg:#000000;
+    --panel:#0a0a0a;
+}
+
+*{
+    box-sizing:border-box;
+    font-family:'Share Tech Mono', monospace;
+}
+
+body{
+    margin:0;
+    width:1440px;
+    height:900px;
+    background:var(--bg);
+    color:var(--neon);
+    overflow:hidden;
+}
+
+/* MATRIX */
+canvas{
+    position:absolute;
+    inset:0;
+    z-index:0;
+}
+
+/* CENTER PANEL */
+.emmo-container{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:520px;
+    background:linear-gradient(145deg,#050505,#0e0e0e);
+    border:1px solid var(--neon);
+    border-radius:22px;
+    padding:30px;
+    z-index:2;
+    box-shadow:0 0 50px rgba(0,255,156,.35);
+}
+
+/* HEADER */
+h1{
+    text-align:center;
+    letter-spacing:5px;
+    font-size:2.4rem;
+    margin:0;
+}
+h1 span{
+    color:white;
+}
+
+/* SUB TEXT */
+.sub{
+    text-align:center;
+    font-size:.75rem;
+    opacity:.6;
+    margin:10px 0 25px;
+}
+
+/* INPUTS */
+textarea,input{
+    width:100%;
+    background:black;
+    color:var(--neon);
+    border:1px solid #033;
+    border-radius:10px;
+    padding:12px;
+    font-size:1rem;
+    margin-bottom:15px;
+}
+
+textarea{
+    height:100px;
+    resize:none;
+}
+
+/* BUTTONS */
+.actions{
+    display:flex;
+    gap:12px;
+}
+
+button{
+    flex:1;
+    background:transparent;
+    color:var(--neon);
+    border:1px solid var(--neon);
+    border-radius:10px;
+    padding:14px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:var(--neon);
+    color:black;
+    box-shadow:0 0 25px var(--neon);
+}
+
+/* RESULT */
+#result{
+    display:none;
+    margin-top:15px;
+    background:black;
+    padding:12px;
+    border:1px dashed var(--neon);
+    border-radius:10px;
+    word-break:break-all;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    margin-top:18px;
+    font-size:.7rem;
+    opacity:.4;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="emmo-container">
+    <h1>EMMO<span>_ENCRYPT</span></h1>
+    <div class="sub">
+        AES · CYBER · CRYPTO · SYSTEM
+    </div>
+
+    <textarea id="text" placeholder="> ENTER DATA TO ENCRYPT"></textarea>
+    <input type="password" id="key" placeholder="> ENTER SECRET KEY">
+
+    <div class="actions">
+        <button onclick="process(true)">ENCRYPT</button>
+        <button onclick="process(false)">DECRYPT</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="footer">
+        :: EMMO ENCRYPTION SYSTEM :: ACCESS GRANTED
+    </div>
+</div>
+
+<script>
+/* MATRIX EFFECT */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.width=1440;
+canvas.height=900;
+
+const chars="01EMMO#$@";
+const fontSize=12;
+const columns=canvas.width/fontSize;
+const drops=Array(Math.floor(columns)).fill(1);
+
+function drawMatrix(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#00ff9c";
+    ctx.font=fontSize+"px monospace";
+
+    for(let i=0;i<drops.length;i++){
+        const text=chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+            drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(drawMatrix,33);
+
+/* ENCRYPT / DECRYPT */
+function process(enc){
+    const t=text.value.trim();
+    const k=key.value.trim();
+    if(!t||!k){
+        alert("DATA OR KEY MISSING");
+        return;
+    }
+
+    try{
+        let r;
+        if(enc){
+            r=CryptoJS.AES.encrypt(t,k).toString();
+        }else{
+            r=CryptoJS.AES.decrypt(t,k).toString(CryptoJS.enc.Utf8);
+            if(!r) throw 0;
+        }
+        result.style.display="block";
+        result.textContent=r;
+    }catch{
+        alert("FAILED");
+    }
+}
+</script>
+
+</body>
+</html>
